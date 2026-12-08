@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una Carta Especial Para Ti</title>
+    <!-- Tailwind CSS para utilidades de diseño responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes románticas y elegantes de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* Paleta de colores y variables */
+        :root {
+            --bg-cream: #fdf8f5;
+            --bg-blush: #f7e6e4;
+            --envelope-front: #f2dcd8;
+            --envelope-flap: #e8c7c1;
+            --envelope-inside: #d9b0a9;
+            --wax-burgundy: #7a1c24;
+            --wax-highlight: #9e2a34;
+            --gold-accent: #c5a059;
+            --paper-color: #fffcf7;
+            --ink-color: #3d2c2e;
+        }
+
+        body {
+            background: radial-gradient(circle at center, var(--bg-cream) 0%, var(--bg-blush) 100%);
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--ink-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Tipografías personalizadas */
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .font-sans-clean {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Contenedor de pétalos flotantes */
+        #petals-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            background: linear-gradient(135deg, #f4c2c2 0%, #e09f9f 100%);
+            border-radius: 150% 0 150% 0;
+            opacity: 0.6;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg) translateX(40px);
+                opacity: 0;
+            }
+        }
+
+        /* Escenario del Sobre 3D */
+        .envelope-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 90vw;
+            max-width: 480px;
+            height: 310px;
+            margin: 2rem auto;
+            perspective: 1200px;
+            cursor: pointer;
+            transition: transform 0.6s ease, opacity 0.6s ease;
+        }
+
+        .envelope-wrapper:hover:not(.is-open) {
+            transform: translateY(-6px);
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--envelope-inside);
+            border-radius: 12px;
+            box-shadow: 0 20px 45px rgba(122, 28, 36, 0.15), 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Solapa superior del sobre */
+        .flap-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background-color: var(--envelope-flap);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Solapas laterales e inferior del sobre */
+        .flap-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 52%;
+            height: 100%;
+            background-color: var(--envelope-front);
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            z-index: 3;
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .flap-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 52%;
+            height: 100%;
+            background-color: var(--envelope-front);
+            clip-path: polygon(100% 0, 0 50%, 100% 100%);
+            z-index: 3;
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .flap-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            background: linear-gradient(to top, #ebd0cb 0%, var(--envelope-front) 100%);
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            z-index: 4;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            filter: drop-shadow(0 -3px 6px rgba(0, 0, 0, 0.04));
+        }
+
+        /* Sello de Lacre */
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 68px;
+            height: 68px;
+            background: radial-gradient(circle at 35% 35%, var(--wax-highlight), var(--wax-burgundy));
+            border-radius: 50%;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 15px rgba(122, 28, 36, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+            border: 3px solid #63141b;
+            transition: transform 0.5s ease, opacity 0.4s ease;
+        }
+
+        .wax-seal::after {
+            content: '';
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255, 255, 255, 0.35);
+        }
+
+        /* Destinatario en el frente del sobre */
+        .envelope-recipient {
+            position: absolute;
+            bottom: 24px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Estado abierto del sobre */
+        .envelope-wrapper.is-open .flap-top {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.is-open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Vista previa de la carta asomando */
+        .letter-peek {
+            position: absolute;
+            top: 12px;
+            left: 5%;
+            width: 90%;
+            height: 85%;
+            background-color: var(--paper-color);
+            border-radius: 8px;
+            z-index: 2;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .envelope-wrapper.is-open .letter-peek {
+            transform: translateY(-90px);
+        }
+
+        /* Contenedor de la Carta Completa Desplegada */
+        #full-letter-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(61, 44, 46, 0.45);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.7s ease;
+        }
+
+        #full-letter-modal.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Textura y diseño del papel de carta vintage */
+        .vintage-paper {
+            background-color: var(--paper-color);
+            background-image:
+                radial-gradient(rgba(197, 160, 89, 0.08) 1px, transparent 0),
+                linear-gradient(to bottom, rgba(247, 230, 228, 0.25) 0%, rgba(255, 252, 247, 0.8) 20%, rgba(255, 252, 247, 0.9) 80%, rgba(242, 220, 216, 0.3) 100%);
+            background-size: 24px 24px, 100% 100%;
+            box-shadow: 0 25px 60px rgba(61, 44, 46, 0.25), inset 0 0 40px rgba(197, 160, 89, 0.12);
+            border: 1px solid rgba(197, 160, 89, 0.35);
+            border-radius: 12px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(30px) scale(0.95);
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #full-letter-modal.visible .vintage-paper {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Marco interior dorado sutil */
+        .paper-inner-border {
+            border: 1px solid rgba(197, 160, 89, 0.4);
+            border-radius: 8px;
+            margin: 12px;
+            padding: 2rem 1.75rem;
+            position: relative;
+        }
+
+        @media (min-width: 640px) {
+            .paper-inner-border {
+                margin: 18px;
+                padding: 3rem 3.5rem;
+            }
+        }
+
+        /* Scrollbar delicado para la carta */
+        .vintage-paper::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .vintage-paper::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .vintage-paper::-webkit-scrollbar-thumb {
+            background: rgba(197, 160, 89, 0.4);
+            border-radius: 10px;
+        }
+
+        /* Animación de pulso suave en el sello */
+        @keyframes pulse-soft {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.06);
+            }
+        }
+
+        .wax-seal-pulse {
+            animation: pulse-soft 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="selection:bg-[#f2dcd8] selection:text-[#7a1c24]">
+
+    <!-- Fondo de pétalos flotando -->
+    <div id="petals-container"></div>
+
+    <!-- Encabezado sutil -->
+    <header class="relative z-10 text-center px-4 mb-2 transition-opacity duration-500" id="header-hint">
+        <p class="font-sans-clean text-xs uppercase tracking-[0.25em] text-[#9e6b70] mb-2">
+            Tienes un mensaje especial
+        </p>
+        <h1 class="font-script text-4xl sm:text-5xl text-[#7a1c24]">
+            Para alguien inolvidable
+        </h1>
+    </header>
+
+    <!-- Sobre Interactivo -->
+    <main class="relative z-10 flex flex-col items-center justify-center w-full px-4">
+        <div class="envelope-wrapper" id="envelope-trigger" role="button" tabindex="0"
+            aria-label="Abrir sobre con carta">
+            <div class="envelope">
+                <!-- Solapa superior -->
+                <div class="flap-top"></div>
+
+                <!-- Carta interior asomando -->
+                <div class="letter-peek flex items-center justify-center">
+                    <span class="font-script text-2xl text-[#c5a059] opacity-70">Con todo mi cariño...</span>
+                </div>
+
+                <!-- Solapas laterales e inferior -->
+                <div class="flap-left"></div>
+                <div class="flap-right"></div>
+                <div class="flap-bottom"></div>
+
+                <!-- Sello de lacre con corazón -->
+                <div class="wax-seal wax-seal-pulse" id="wax-seal">
+                    <svg class="w-7 h-7 text-[#f7e6e4] drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                </div>
+
+                <!-- Texto en el sobre -->
+                <div class="envelope-recipient">
+                    <p class="font-script text-3xl sm:text-4xl text-[#7a1c24] drop-shadow-sm">
+                        Para: Aracely
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <p id="click-instruction"
+            class="mt-4 font-sans-clean text-xs tracking-widest uppercase text-[#8c5a5e] animate-pulse">
+            Haz clic en el sello para abrir la carta
+        </p>
+    </main>
+
+    <!-- Modal de la Carta Desplegada -->
+    <div id="full-letter-modal" aria-hidden="true">
+        <article class="vintage-paper">
+            <div class="paper-inner-border">
+
+                <!-- Botón discreto para volver a guardar la carta en el sobre -->
+                <button id="close-letter-btn" title="Guardar carta en el sobre"
+                    class="absolute top-4 right-4 text-[#9e6b70] hover:text-[#7a1c24] transition-colors p-2 rounded-full hover:bg-[#f7e6e4]/50">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <!-- Ornamento floral superior SVG -->
+                <div class="flex justify-center mb-6 text-[#c5a059]">
+                    <svg class="w-28 h-8 opacity-80" viewBox="0 0 120 30" fill="none" stroke="currentColor"
+                        stroke-width="1.2">
+                        <path d="M10 15 Q 35 5, 60 15 T 110 15" />
+                        <path d="M10 15 Q 35 25, 60 15 T 110 15" />
+                        <circle cx="60" cy="15" r="3" fill="currentColor" />
+                        <circle cx="35" cy="15" r="1.5" fill="currentColor" />
+                        <circle cx="85" cy="15" r="1.5" fill="currentColor" />
+                    </svg>
+                </div>
+
+                <!-- Fecha / Lugar (Opcional, puedes editarlo) -->
+                <div class="text-right mb-6">
+                    <p class="font-serif-elegant italic text-base sm:text-lg text-[#8c5a5e]">
+                        30 de diciembre
+                    </p>
+                </div>
+
+                <!-- Saludo inicial -->
+                <header class="mb-6">
+                    <h2 class="font-script text-4xl sm:text-5xl text-[#7a1c24]">
+                        Querida Aracely (Mi rarita xD),
+                    </h2>
+                </header>
+
+                <!-- =========================================================
+                     CUERPO DE LA CARTA: AQUÍ ES DONDE DEBES ESCRIBIR TU TEXTO 
+                     ========================================================= -->
+                <div
+                    class="space-y-5 font-serif-elegant text-lg sm:text-xl leading-relaxed text-[#3d2c2e] text-justify">
+                    <p>Hola, esta talvez sea la última cartita que te escribe este hombre enamorado que aún no descubre
+                        al 100% lo que es amar, siempre pensé q el amor era como en las novelas o los cuentos que leía
+                        de pequeño el príncipe busca a su princesa se enamoran se casan tienen hijos y viven felices x
+                        siempre, lo curioso es pq el ser humano creó esa historias o q se le pasó por la cabeza al crear
+                        esas historias un claro ejemplo podría ser la bella y la bestia, te suena?, un hombre que tuvo
+                        una maldición y quedó transformado en una bestia literalmente y que vivió solo muchos años,
+                        hasta q un dia conoció a Bella, ella al principio le tenía miedo x su aspecto, ella lo va
+                        conociendo y se da cuenta q es amable paciente y generoso y transforma ese miedo en cariño,
+                        bueno y el final de la historia supongo q ya lo sabes y sino míralo jsjsjs, en conclusión siento
+                        q deja un bonito mensaje, la verdadera belleza está en el interior y no en las apariencias, y
+                        entonces mi respuesta final al porque me gustas, sería que me enamoré de vos por tu belleza
+                        interior, puedes estar desarreglada o bien presentable y siempre me parecerás la chica más
+                        hermosa de todas,</p>
+
+                    <p>pero si fuese un ciego y no te pudiese ver, estoy seguro que sentiría lo mismo que hasta hoy
+                        siento x tí ya que lo q más importa es tú belleza interior,</p>
+
+                    <p>me encanta cuando te ríes, me encanta escuchar tu voz, me gusta pasar el rato en llamada pq sé q
+                        ahí encuentro esa paz que tanto busco y q no hay en ningún otro lugar, vos ve sus defectos pero
+                        yo veo detalles, cosas secundarias que no cambian en nada lo increíble q sos para mí, hace más
+                        de 2 años no estaba seguro si lo q sentía era amor, pero hoy si lo sé, lo q aún me falta por
+                        aprender es saber amar y como aprendo a amarte si no podemos estar juntos, como podré decirte
+                        todos los días que me gustas y q nunca dejaré de amarte si no me lo permites..?</p>
+
+                    <p>Sé de tus miedos, sé que piensas q a futuro me voy aburrir o q te cambiaré por otra persona, pero
+                        si no lo hize hasta ahora pq tendría q cambiar a la mujer más maravillosa que he conocido?, no
+                        es q seas complicada, es que sientes muy profundo y te proteges para no sufrir. Déjame estar a
+                        tu lado para cuidar ese corazón, no quiero ser un miedo más en tu vida, quiero ser tu
+                        tranquilidad 😸, aceptas dejar tus miedos y confiar en mí para estar juntos y mantenernos juntos
+                        hasta que llegue el día en q nos reencontremos y podamos seguir escribiendo nuestra propia historia de
+                        amor?</p>
+                </div>
+                <!-- ========================================================= -->
+
+                <!-- Despedida y Firma -->
+                <footer class="mt-10 pt-6 border-t border-[#c5a059]/30 flex flex-col items-end">
+                    <p class="font-serif-elegant italic text-lg text-[#6e474b] mb-2">
+                        Con todo mi amor,
+                    </p>
+                    <p class="font-script text-4xl sm:text-5xl text-[#7a1c24]">
+                        [Tu nombre]
+                    </p>
+                </footer>
+
+                <!-- Detalle de flor seca / corazón al final -->
+                <div class="mt-8 flex justify-center">
+                    <span
+                        class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#f7e6e4] text-[#7a1c24]">
+                        ♥
+                    </span>
+                </div>
+
+            </div>
+        </article>
+    </div>
+
+   <!-- Script para la interactividad del sobre, pétalos y bloqueo por fecha -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const envelopeTrigger = document.getElementById('envelope-trigger');
+        const fullLetterModal = document.getElementById('full-letter-modal');
+        const closeLetterBtn = document.getElementById('close-letter-btn');
+        const clickInstruction = document.getElementById('click-instruction');
+        const petalsContainer = document.getElementById('petals-container');
+
+        // Contenedor donde se inyecta el contador o la carta desde Netlify
+        const contenidoCarta = document.getElementById('contenido-carta');
+
+        let isOpened = false;
+
+        function openEnvelope() {
+            if (isOpened) {
+                fullLetterModal.classList.add('visible');
+                fullLetterModal.setAttribute('aria-hidden', 'false');
+                return;
+            }
+
+            isOpened = true;
+            envelopeTrigger.classList.add('is-open');
+            clickInstruction.style.opacity = '0';
+
+            setTimeout(() => {
+                fullLetterModal.classList.add('visible');
+                fullLetterModal.setAttribute('aria-hidden', 'false');
+            }, 950);
+        }
+
+        function closeLetter() {
+            fullLetterModal.classList.remove('visible');
+            fullLetterModal.setAttribute('aria-hidden', 'true');
+
+            setTimeout(() => {
+                envelopeTrigger.classList.remove('is-open');
+                isOpened = false;
+                clickInstruction.style.opacity = '1';
+            }, 400);
+        }
+
+        envelopeTrigger.addEventListener('click', openEnvelope);
+        envelopeTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelope();
+            }
+        });
+
+        closeLetterBtn.addEventListener('click', closeLetter);
+
+        fullLetterModal.addEventListener('click', (e) => {
+            if (e.target === fullLetterModal) {
+                closeLetter();
+            }
+        });
+
+        function createPetals() {
+            const petalCount = 18;
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+
+                const size = Math.random() * 14 + 10;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 10 + 12;
+                const delay = Math.random() * 12;
+
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size * 0.8}px`;
+                petal.style.left = `${left}vw`;
+                petal.style.animationDuration = `${duration}s`;
+                petal.style.animationDelay = `-${delay}s`;
+
+                petalsContainer.appendChild(petal);
+            }
+        }
+
+        function renderCountdown(msRestantes) {
+            if (!contenidoCarta) return;
+
+            if (msRestantes <= 0) {
+                cargarCartaDesdeServidor();
+                return;
+            }
+
+            const dias = Math.floor(msRestantes / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((msRestantes / (1000 * 60 * 60)) % 24);
+            const minutos = Math.floor((msRestantes / (1000 * 60)) % 60);
+            const segundos = Math.floor((msRestantes / 1000) % 60);
+
+            contenidoCarta.innerHTML = `
+                <p style="text-align:center;">
+                    Esta carta está sellada hasta el <strong>29 de diciembre a las 11:00 p. m. (hora Perú)</strong>.<br><br>
+                    Faltan: <strong>${dias}d ${horas}h ${minutos}m ${segundos}s</strong>
+                </p>
+            `;
+        }
+
+        async function cargarCartaDesdeServidor() {
+            if (!contenidoCarta) return;
+
+            try {
+                const resp = await fetch('/.netlify/functions/carta');
+                const data = await resp.json();
+
+                if (data.abierta) {
+                    contenidoCarta.innerHTML = data.contenido;
+                } else {
+                    renderCountdown(data.faltanMs);
+                    const finServidor = Date.now() + data.faltanMs;
+                    const timer = setInterval(() => {
+                        const restante = finServidor - Date.now();
+                        if (restante <= 0) {
+                            clearInterval(timer);
+                            cargarCartaDesdeServidor();
+                        } else {
+                            renderCountdown(restante);
+                        }
+                    }, 1000);
+                }
+            } catch (err) {
+                contenidoCarta.innerHTML = '<p style="text-align:center;">Aún no se puede abrir la carta.</p>';
+            }
+        }
+
+        createPetals();
+        cargarCartaDesdeServidor();
+    });
+</script>
+</body>
+
+</html>
